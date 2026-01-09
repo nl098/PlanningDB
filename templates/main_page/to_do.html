@@ -1,0 +1,409 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <h1>{%block title %}To Do{% endblock %}</h1>
+    <a class="action" href="{{ url_for('main_page.index') }}">All Records</a>
+    <a class="action" href="{{ url_for('main_page.all_patients') }}">All Patients</a>
+{% endblock %}
+
+
+{% block content %}
+<table id="todo" class="display">
+    <thead>
+        <tr>
+            <th>RecordID</th>
+            <th>MRN</th>        
+            <th>LastName</th>
+            <th>FirstName</th>
+            <th>Dr</th>
+            <th>TrtSite</th>
+            <th>PH</th>
+            <th>VMAT</th>
+            <th>Trial</th>
+            <th>TrtStart</th>
+            <th>ScanDate</th>
+            <th>ReceivedDate</th>
+            <th>LA</th>
+            <th>VolFieldApproval</th>
+            <th>ReadyToPlan</th>
+            <th>Planner</th>
+            <th>PlanReady</th>
+            <th>Approval</th>
+            <th>ApprovalDate</th>
+            <th>WriteUpDate</th>
+            <th>L1Check</th>
+            <th>PlanCheck</th>
+            <th>PlanCheckDate</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for rec in recs %}
+            <tr>
+                <td>{{ rec['RecordID'] }}</td>
+                <td>{{ rec['HospNo'] }}</td>
+                <td>{{ rec['LastName'] }}</td>
+                <td>{{ rec['FirstName'] }}</td>
+                <td>{{ rec['Dr'] }}</td>
+                <td>{{ rec['TrtSite'] }}</td>
+                <td>{{ rec['PH'] }}</td>
+                <td>
+                    {% if rec['IMRT'] == 1 %}
+                        &#10004;
+                    {% else %}
+                        x
+                    {% endif %}
+                </td>            
+                <td>{{ rec['Trial'] }}</td>  
+                <td>{{ rec['TrtStart']}}</td>          
+                <td>{{ rec['ScanDate'] }}</td>
+                <td>{{ rec['ReceivedDate'] }}</td>
+                <td>{{ rec['LA'] }}</td>
+                <td>{{ rec['VolFieldApproval'] }}</td>
+                <td>{{ rec['ReadyToPlan'] }}</td>
+                <td>{{ rec['Planner'] }}</td>
+                <td>{{ rec['PlanReady'] }}</td>
+                <td>{{ rec['Approval'] }}</td>
+                <td>{{ rec['ApprovalDate'] }}</td>
+                <td>{{ rec['PublishDate'] }}</td>
+                <td>{{ rec['L1Check'] }}</td>
+                <td>     
+                    {% if rec['PlanCheck'] == 1 %}
+                        &#10004;
+                    {% else %}
+                        x
+                    {% endif %}
+                </td>
+                <td>{{ rec['PlanCheckDate'] }}</td>
+                <td>{{ rec['Notes'] }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<button type="button" id="update_button" class="collapsible" disabled="true">Update Record</button>
+<div class="contents">
+    <form method="post">
+        <h3 id="up_header"></h3>
+    <div class="row">
+        <div class="column">
+            <h3>Treatment</h3>
+    
+            <p><label for="RecordID">RecordID </label>
+            <input name="RecordID" id="up_RecordID" required readonly></p>
+
+            <p><label for="HospNo">MRN </label>
+            <input name="HospNo" id="up_HospNo" required readonly></p>
+
+            <p><label for="LastName">LastName </label>
+            <input name="LastName" id="up_LastName" required readonly></p>
+
+            <p><label for="FirstName">FirstName </label>
+            <input name="FirstName" id="up_FirstName" required readonly></p>
+
+            <p><label for="TrtSite">TrtSite </label>
+            <input name="TrtSite" id="up_TrtSite" required></p>
+
+            <p><label for="LA">LA </label>
+            <input name="LA" id="up_LA"></p>
+    
+            <p><label for="PH">PH</label>
+            <input name="PH" id="up_PH"></p>
+
+            <p><label for="Trial">Trial</label>
+            <input name="Trial" id="up_Trial"></p>
+    
+            <p><label for="IMRT">VMAT</label>
+            <select name="IMRT" id="up_IMRT">
+                <option disabled selected value> - </option>
+                <option value="✔">✔</option>
+                <option value="x">x</option>
+            </select>
+            </p>
+
+            <p><label for="PlanCheck">PlanCheck</label>
+            <select name="PlanCheck" id="up_PlanCheck">
+                <option disabled selected value> - </option>
+                <option value="✔">✔</option>
+                <option value="x">x</option>
+            </select>
+            </p>
+
+        </div>
+        <div class="column">
+            <h3>Staff</h3>
+
+            <p><label for="Dr">Dr</label>
+            <input name="Dr" id="up_Dr" list = "staff_list"></p>
+
+            <p><label for="Planner">Planner</label>
+            <input name="Planner" id="up_Planner" list = "staff_list"></p>
+    
+            <p><label for="VolFieldApproval">VolFieldApproval</label>
+            <input name="VolFieldApproval" id="up_VolFieldApproval" list = "staff_list"></p>
+
+            <p><label for="Approval">Approval</label>
+            <input name="Approval" id="up_Approval" list = "staff_list"></p>
+
+            <p><label for="L1Check">L1Check</label>
+            <input name="L1Check" id="up_L1Check" list = "staff_list"></p>
+
+        </div>
+        <div class="column">
+            <h3>Dates</h3>
+
+            <p><label for="ScanDate">ScanDate</label>
+            <input name="ScanDate" id="up_ScanDate" type="date"></p>
+    
+            <p><label for="ReceivedDate">ReceivedDate</label>
+            <input name="ReceivedDate" id="up_ReceivedDate" type="date"></p>
+    
+            <p><label for="TrtStart">TrtStart</label>
+            <input name="TrtStart" id="up_TrtStart" type="date"></p>
+                
+            <p><label for="ReadyToPlan">ReadyToPlan</label>
+            <input name="ReadyToPlan" id="up_ReadyToPlan" type="date"></p>
+    
+            <p><label for="PlanReady">PlanReady</label>
+            <input name="PlanReady" id="up_PlanReady" type="date"></p>
+            
+            <p><label for="ApprovalDate">ApprovalDate</label>
+            <input name="ApprovalDate" id="up_ApprovalDate" type="date"></p>
+            
+            <p><label for="PublishDate">WriteUpDate</label>
+            <input name="PublishDate" id="up_PublishDate" type="date"></p>
+            
+            <p><label for="PlanCheckDate">PlanCheckDate</label>
+            <input name="PlanCheckDate" id="up_PlanCheckDate" type="date"></p>
+            
+        </div>
+      </div>
+
+    <div><label for="Notes">Notes</label>
+        <textarea id="up_Notes" name="Notes" rows="5" cols="50" wrap="hard"></textarea>
+    </div>
+    <div><input type="submit" value="Save">
+        <input type="reset" value="Reset">
+    </div>
+
+    <datalist id="staff_list">
+        {% for user in staff %}
+            <option value = '{{ user }}'>
+        {% endfor %}
+    </datalist>
+
+    </form>
+
+</div>
+
+<button type="button" id="assign_button" class="collapsible" disabled="true">Assign Staff</button>
+<div class="contents">  
+    <h3 id="assign_header"></h3>
+    <form method="post">
+        <div class="row">
+            <div class="column">
+                <h3>Set:</h3>
+                    <div>
+                        <p>
+                        <label for="RecordID">Record(s) </label>
+                        <input name="RecordID" id="RecordID" required readonly>
+                        </p>
+                    </div>
+                    <div>
+                        <p>
+                        <input type="radio" id="planner" name="staff_member" value="Planner" />
+                        <label for="planner">Planner</label>
+                        </p>
+                    </div>
+                  
+                    <div>
+                        <p>
+                        <input type="radio" id="approver" name="staff_member" value="Approver" />
+                        <label for="approver">Approver</label>
+                        </p>
+                    </div>
+                  
+                    <div>
+                        <p>
+                        <input type="radio" id="checker" name="staff_member" value="Checker" />
+                        <label for="checker">L1Checker</label>
+                        </p>
+                    </div>
+            </div>
+            <div class="column">
+                <h3>To: </h3>
+                    <div>
+                        <p><label for="todo_staff">Staff: </label>
+                        <input name="todo_staff" id="todo_staff" list = "staff_list"></p>
+                    </div>
+                    <div>
+                        <input type="submit" value="Save">
+                        <input type="reset" value="Reset">
+                    </div>
+            </div>
+        </div>
+        <datalist id="staff_list">
+            {% for user in staff %}
+                <option value = '{{ user }}'>
+            {% endfor %}
+        </datalist>
+    </form>
+</div>
+
+{% endblock %}
+
+{% block script %}
+<script>
+DataTable.type('num', 'className', ' ');
+DataTable.type('num-fmt', 'className', ' ');
+DataTable.type('date', 'className', ' ');
+
+var table_todo = $('#todo').DataTable({
+    rowCallback: function (row, data) {
+        const treat_date = new Date(data[9])
+        const cur_date = new Date()
+        let days_to_treat = (treat_date-cur_date) / (1000 * 3600 * 24);
+
+        if ((days_to_treat <= 3 && days_to_treat >= 0) && (!data[16] || data[16]=='None')) {
+            $(row).css('background-color', '#ff1e00');
+        }
+        else if ((days_to_treat <= 5 && days_to_treat >= 0) && (!data[14] || data[14]=='None')) {
+            $(row).css('background-color', '#ff8800');
+        }
+    },
+    info: false,
+    paging: false,
+    scrollY: '400px',
+    scrollX: true,
+    language: {
+        searchPanes: {
+            collapse: { 0: 'Filters', _: 'Filters (%d)' }
+        }
+    },
+    layout: {
+        topStart: {
+            searchPanes: {
+                dtOpts: {
+                    scrollY: '75px'}, 
+                controls: false,
+                collapse: false,
+                clear: false,
+                    i18n: {
+                        title: ''
+                    },       
+                panes: [{
+                    header: 'Filters',
+                    options: [{
+                        label: 'To Plan',
+                        value: function(rowData, rowIdx){
+                            return ((rowData[14] != null || rowData[14] != '') && (rowData[16] == null || rowData[16] == '') && (rowData[14] != null || rowData[14] != ''));
+                        }},
+                        {
+                        label: 'Awaiting Approval',
+                        value: function(rowData, rowIdx){
+                            return ((rowData[16] != null || rowData[16] != '') && (rowData[18] == null || rowData[18] == '') && (rowData[16] != null || rowData[16] != ''));
+                        }},
+                        {
+                        label: 'To Check',
+                        value: function(rowData, rowIdx){
+                            return ((rowData[19] != null || rowData[19] != '') && (rowData[22] == null || rowData[22] == '') && (rowData[18] != null || rowData[18] != '') );
+                        }}]
+                    }]
+                }},
+        topEnd: null,
+        bottomStart: null,
+        bottomEnd: null
+        },
+        
+    select: {
+        style: 'os',
+        blurable: false
+    },
+    columnDefs: [
+        {
+            searchPanes: {
+                show: false
+            },
+            targets: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+        }]
+});
+
+// get select status for greying out button and pre-population
+table_todo.on('select deselect', function () {
+
+    var selectedRows = table_todo.rows({ selected: true }).count();
+    if(selectedRows >= 1){
+        $('#assign_button').attr('disabled', false);
+        $('#update_button').attr('disabled', false);
+    }
+    else{
+        $('#assign_button').attr('disabled', true);
+        $('#update_button').attr('disabled', true);
+    }
+
+    id_string="";
+    id_arr = [];
+    first_row=true
+    for (let i = 0; i <= selectedRows-1; i++){
+        entry = table_todo.rows({ selected: true}).data()
+        if (first_row){
+            id_string+=entry[i][0]
+            id_arr.push(entry[i][0])
+            first_row = false}
+        else {
+            id_string+=", " + entry[i][0]
+            id_arr.push(entry[i][0])
+        }}
+
+    document.getElementById("assign_header").innerHTML = "Updating Record(s) " + id_string;
+    document.getElementById("RecordID").value = id_arr;
+
+    var row_data = table_todo.rows({ selected: true }).data();
+    document.getElementById("up_header").innerHTML = "Updating Record " + row_data[0][0];
+    document.getElementById("up_RecordID").value = row_data[0][0];
+    document.getElementById("up_HospNo").value = row_data[0][1];
+    document.getElementById("up_LastName").value = row_data[0][2];
+    document.getElementById("up_FirstName").value = row_data[0][3];
+    document.getElementById("up_Dr").value = row_data[0][4];
+    document.getElementById("up_TrtSite").value = row_data[0][5];
+    document.getElementById("up_PH").value = row_data[0][6];
+    document.getElementById("up_IMRT").value = row_data[0][7];
+    document.getElementById("up_Trial").value = row_data[0][8];
+    document.getElementById("up_TrtStart").value = row_data[0][9];
+    document.getElementById("up_ReceivedDate").value = row_data[0][10];
+    document.getElementById("up_ScanDate").value = row_data[0][11];
+    document.getElementById("up_LA").value = row_data[0][12];
+    document.getElementById("up_VolFieldApproval").value = row_data[0][13];
+    document.getElementById("up_ReadyToPlan").value = row_data[0][14];
+    document.getElementById("up_Planner").value = row_data[0][15];
+    document.getElementById("up_PlanReady").value = row_data[0][16];
+    document.getElementById("up_Approval").value = row_data[0][17];
+    document.getElementById("up_ApprovalDate").value = row_data[0][18];
+    document.getElementById("up_PublishDate").value = row_data[0][19];
+    document.getElementById("up_L1Check").value = row_data[0][20];
+    document.getElementById("up_PlanCheck").value = row_data[0][21];
+    document.getElementById("up_PlanCheckDate").value = row_data[0][22];
+    document.getElementById("up_Notes").innerHTML = row_data[0][23];
+
+})
+
+// for collapsible
+var coll = document.getElementsByClassName("collapsible");
+var i;
+for (i = 0; i < coll.length; i++) {
+  coll[i].addEventListener("click", function() {
+    this.classList.toggle("active");
+    var content = this.nextElementSibling;
+    if (content.style.maxHeight){
+      content.style.maxHeight = null;
+    } else {
+      content.style.maxHeight = content.scrollHeight + "px";
+    }
+
+    });
+}
+
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <h1>{%block title %}All Patients{% endblock %}</h1>
+    <a class="action" href="{{ url_for('main_page.index') }}">All Records</a>
+    <a class="action" href="{{ url_for('main_page.to_do') }}">To Do</a>
+{% endblock %}
+
+{% block content %}
+
+<table id="patients" class="display">
+    <thead>
+        <tr>
+            <th>Patient MRN</th>
+            <th>LastName</th>
+            <th>FirstName</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for pat in pats %}
+            <tr>
+                <td> {{ pat['HospNo'] }} </td>
+                <td> {{ pat['LastName'] }} </td>
+                <td> {{ pat['FirstName'] }} </td>
+                
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<button type="button" id="add_button" class="collapsible" disabled="true">Add Record</button>
+<div class="contents">
+    <h3>Previous Records</h3>
+    <p id="recs_test"></p>
+    <table id="prev" class="display">
+        <thead>
+            <tr>
+                <th>RecordID</th>
+                <th>MRN</th>        
+                <th>LastName</th>
+                <th>FirstName</th>
+                <th>Dr</th>
+                <th>TrtSite</th>
+                <th>PH</th>
+                <th>VMAT</th>
+                <th>Trial</th>
+                <th>TrtStart</th>
+                <th>ScanDate</th>
+                <th>ReceivedDate</th>
+                <th>LA</th>
+                <th>VolFieldApproval</th>
+                <th>ReadyToPlan</th>
+                <th>Planner</th>
+                <th>PlanReady</th>
+                <th>Approval</th>
+                <th>ApprovalDate</th>
+                <th>WriteUpDate</th>
+                <th>L1Check</th>
+                <th>PlanCheck</th>
+                <th>PlanCheckDate</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+    <tbody id="prev_tbody">
+    </tbody>
+    </table>
+    <form method="post">
+    <h3>New Record</h3>
+    <div class="row">
+        <div class="column">
+            <h3>Treatment</h3>
+    
+            <p><label for="HospNo">MRN </label>
+            <input name="HospNo" id="add_MRN" required readonly></p>
+
+            <p><label for="LastName">LastName </label>
+            <input name="LastName" id="add_LastName" required readonly></p>
+
+            <p><label for="FirstName">FirstName </label>
+            <input name="FirstName" id="add_FirstName" required readonly></p>
+
+            <p><label for="TrtSite">TrtSite </label>
+            <input name="TrtSite" id="add_TrtSite" required></p>
+
+            <p><label for="LA">LA </label>
+            <input name="LA" id="add_LA"></p>
+    
+            <p><label for="PH">PH</label>
+            <input name="PH" id="add_PH"></p>
+
+            <p><label for="Trial">Trial</label>
+            <input name="Trial" id="add_Trial"></p>
+    
+            <p><label for="IMRT">VMAT</label>
+            <select name="IMRT" id="add_IMRT">
+                <option disabled selected value> - </option>
+                <option value="✔">✔</option>
+                <option value="x">x</option>
+            </select>
+            </p>
+
+            <p><label for="PlanCheck">PlanCheck</label>
+            <select name="PlanCheck" id="add_PlanCheck">
+                <option disabled selected value> - </option>
+                <option value="✔">✔</option>
+                <option value="x">x</option>
+            </select>
+            </p>
+
+        </div>
+        <div class="column">
+            <h3>Staff</h3>
+
+            <p><label for="Dr">Dr</label>
+            <input name="Dr" id="add_Dr" list = "staff_list"></p>
+
+            <p><label for="Planner">Planner</label>
+            <input name="Planner" id="add_Planner" list = "staff_list"></p>
+    
+            <p><label for="VolFieldApproval">VolFieldApproval</label>
+            <input name="VolFieldApproval" id="add_VolFieldApproval" list = "staff_list"></p>
+
+            <p><label for="Approval">Approval</label>
+            <input name="Approval" id="add_Approval" list = "staff_list"></p>
+
+            <p><label for="L1Check">L1Check</label>
+            <input name="L1Check" id="add_L1Check" list = "staff_list"></p>
+
+        </div>
+        <div class="column">
+            <h3>Dates</h3>
+
+            <p><label for="ScanDate">ScanDate</label>
+            <input name="ScanDate" id="add_ScanDate" type="date"></p>
+    
+            <p><label for="ReceivedDate">ReceivedDate</label>
+            <input name="ReceivedDate" id="add_ReceivedDate" type="date"></p>
+    
+            <p><label for="TrtStart">TrtStart</label>
+            <input name="TrtStart" id="add_TrtStart" type="date"></p>
+                
+            <p><label for="ReadyToPlan">ReadyToPlan</label>
+            <input name="ReadyToPlan" id="add_ReadyToPlan" type="date"></p>
+    
+            <p><label for="PlanReady">PlanReady</label>
+            <input name="PlanReady" id="add_PlanReady" type="date"></p>
+            
+            <p><label for="ApprovalDate">ApprovalDate</label>
+            <input name="ApprovalDate" id="add_ApprovalDate" type="date"></p>
+            
+            <p><label for="PublishDate">WriteUpDate</label>
+            <input name="PublishDate" id="add_PublishDate" type="date"></p>
+            
+            <p><label for="PlanCheckDate">PlanCheckDate</label>
+            <input name="PlanCheckDate" id="add_PlanCheckDate" type="date"></p>
+            
+        </div>
+      </div>
+
+    <div><label for="Notes">Notes</label>
+        <textarea id="add_Notes" name="Notes" rows="5" cols="50" wrap="hard"></textarea>
+    </div>
+    <div><input type="submit" value="Save">
+        <input type="reset" value="Reset">
+    </div>
+
+    <datalist id="staff_list">
+        {% for user in staff %}
+            <option value = '{{ user }}'>
+        {% endfor %}
+    </datalist>
+
+    </form>
+
+</div>
+
+<button type="button" class="collapsible">Add Patient</button>
+<div class="contents">
+    <form method="post">
+        <div class="row">
+            <div class="column">
+                <p>
+                <label for="HospNo">MRN</label>
+                <input name="HospNo" id="HospNo" required>
+                </p>
+            </div>
+            <div class="column">
+            <p>
+            <label for="LastName">LastName</label>
+            <input name="LastName" id="LastName" required>
+            </p>
+            </div>
+            <div class="column">
+            <p>
+            <label for="FirstName">FirstName</label>
+            <input name="FirstName" id="FirstName" required>
+            </p>
+            </div>
+        </div>
+    
+        <div>
+            <input type="submit" value="Save">
+            <input type="reset" value="Reset">
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
+
+{% block script %}
+<script>
+
+// remove formatting for different data types in DataTable
+DataTable.type('num', 'className', ' ');
+DataTable.type('num-fmt', 'className', ' ');
+DataTable.type('date', 'className', ' ');
+
+var table_pat = $('#patients').DataTable({
+    info: false,
+    paging: false,
+    scrollY: '400px',
+    scrollX: true,
+    layout: {
+        topStart: 'search',
+        topEnd: null,
+        bottomStart: 'paging',
+        bottomEnd: null
+        },
+    select: {
+        style: 'single',
+        blurable: false
+    },
+});
+
+var table_prev = $('#prev').DataTable({
+        info: false,
+        paging: false,
+        scrollY: '100px',
+        scrollX: true,
+        layout: {
+            topStart: null,
+            topEnd: null,
+            bottomStart: null,
+            bottomEnd: null
+            }
+});
+
+// get select status for greying out button and autofill
+table_pat.on('select deselect', function () {
+
+    let selectedRows = table_pat.rows({ selected: true }).count();
+    if(selectedRows >= 1){
+        $('#add_button').attr('disabled', false);}
+    else{
+        $('#add_button').attr('disabled', true);}
+
+    let row_data = table_pat.rows({ selected: true }).data();
+    document.getElementById("add_MRN").value = row_data[0][0];
+    document.getElementById("add_LastName").value = row_data[0][1];
+    document.getElementById("add_FirstName").value = row_data[0][2];
+
+    // populate previous recs
+    table_prev.clear()
+    const recs = '{{ recs|tojson }}';
+    let recs_obj = JSON.parse(recs);
+    let headers = ['RecordID','HospNo','LastName','FirstName','Dr','TrtSite','PH','IMRT','Trial','TrtStart','ScanDate','ReceivedDate','LA','VolFieldApproval','ReadyToPlan','Planner','PlanReady','Approval','ApprovalDate','PublishDate','L1Check','PlanCheck','PlanCheckDate','Notes']
+
+    recs_obj.forEach (rec => {
+        if (rec["HospNo"] == row_data[0][0]){
+            row_prev = []
+            headers.forEach(entry => {
+                if (!rec[entry]) {
+                    row_prev.push('')}
+                else {
+                    row_prev.push(rec[entry])
+                }
+                })
+            table_prev.row.add(row_prev).draw()
+            }
+        })
+    });
+
+// for collapsible
+var coll_pat = document.getElementsByClassName("collapsible");
+var i;
+
+for (i = 0; i < coll_pat.length; i++) {
+  coll_pat[i].addEventListener("click", function() {
+    this.classList.toggle("active");
+    var content = this.nextElementSibling;
+    if (content.style.maxHeight){
+      content.style.maxHeight = null;
+    } else {
+      content.style.maxHeight = content.scrollHeight + "px";
+    } 
+  });
+}
+
+</script>
+{% endblock %}
